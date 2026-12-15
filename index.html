@@ -209,7 +209,7 @@ window.Bilty = (function () {
 <div class="entry">
 <form id="f" novalidate autocomplete="off">
   <fieldset><legend>Permit and pass</legend>
-    <div><label for="tpin">TP no (permit/pass) <span class="req">*</span></label><input class="in" id="tpin" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="L122600693/231"><div class="hint" id="h-tpin">Type permit / pass together</div><select class="in" id="permit" style="display:none" aria-hidden="true" tabindex="-1"></select><div id="pcard"></div></div>
+    <div><label for="tpin">TP no (permit/pass) <span class="req">*</span></label><input class="in" id="tpin" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="L2075/231"><div class="hint" id="h-tpin">Last 4 digits of permit are enough, like L2075/231</div><select class="in" id="permit" style="display:none" aria-hidden="true" tabindex="-1"></select><div id="pcard"></div></div>
     <div class="g3" style="margin-top:12px">
       <div><label for="lr">LR no <span class="req">*</span></label><input class="in" id="lr" inputmode="numeric" maxlength="10"><div class="hint" id="h-lr"></div></div>
       <div style="display:none"><label for="pass">Pass no <span class="req">*</span></label><input class="in" id="pass" inputmode="numeric" maxlength="6"><div class="hint" id="h-pass"></div></div>
@@ -422,17 +422,23 @@ $('f').addEventListener('input',e=>{const t=e.target;if(t.id==='truck'||t.id==='
 $('point').addEventListener('change',()=>{LS.set('gd_point',$('point').value);$('pt-label').textContent=$('point').value;permitOptions();update();if(curMode==='cash')loadCash()});
 $('date').addEventListener('change',()=>{if(curMode==='cash')loadCash();renderRecent()});
 $('permit').addEventListener('change',()=>{const p=P($('permit').value);if(!rateTouched)$('rate').value=p&&p.rate!==''?p.rate:'';update()});
+function resolvePermit(t){if(P(t))return {no:t};const L=t.match(/^([A-Z]+)(\d+)$/);if(!L||L[2].length<3)return {no:t};
+const nk=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''),a=nk($('point').value),okPt=p=>{const b=nk(p.point);return !b||!a||a===b||a.startsWith(b)||b.startsWith(a)};
+const hits=M.permits.filter(p=>p.no.startsWith(L[1])&&p.no.endsWith(L[2])),live=hits.filter(p=>p.active!==false&&okPt(p));
+if(live.length===1)return {no:live[0].no};
+if(live.length>1)return {err:live.length+' running permits end with '+L[2]+' ('+live.map(p=>p.no).join(', ')+') — type more digits'};
+if(hits.length===1)return {no:hits[0].no};return {no:t};}
 $('tpin').addEventListener('input',()=>{const t=$('tpin'),s=t.selectionStart;t.value=t.value.toUpperCase();try{t.setSelectionRange(s,s)}catch(err){}
 const v=t.value.replace(/\s/g,''),m=v.match(/^([A-Z]+\d+)\/0*(\d{1,6})$/);let msg='',cls='';
-if(!v){$('permit').value='';$('pass').value='';msg='Type permit / pass together'}
-else if(!m){$('pass').value='';const after=v.split('/')[1];msg=v.includes('/')?(after?'Type like L122600693/231':'Now type the pass number'):'Add / and the pass number';cls=after?'bad':''}
-else{const pn=m[1];$('pass').value=m[2];$('permit').value=pn;
+if(!v){$('permit').value='';$('pass').value='';msg='Last 4 digits of permit are enough, like L2075/231'}
+else if(!m){$('pass').value='';const after=v.split('/')[1];msg=v.includes('/')?(after?'Type like L2075/231':'Now type the pass number'):'Add / and the pass number';cls=after?'bad':''}
+else{const rp=resolvePermit(m[1]),pn=rp.no||'';$('pass').value=m[2];$('permit').value=pn;if(rp.err){$('permit').value='';msg=rp.err;cls='bad'}else
  if($('permit').value!==pn){const p=P(pn);$('permit').value='';msg=p?(p.active===false?'Permit '+pn+' is closed (Active = NO)':'Permit '+pn+' is not for this loading point'):'Permit '+pn+' not found — ask the office to add it';cls='bad'}}
 if($('permit').value!==($('permit').dataset.last||'')){$('permit').dataset.last=$('permit').value;$('permit').dispatchEvent(new Event('change'))}
-setTimeout(()=>{if(!msg&&m){const hp=$('h-pass');msg=hp&&hp.textContent?hp.textContent:'Permit '+m[1]+' · pass '+m[2];cls=hp?hp.className.replace('hint','').trim():''}const h=$('h-tpin');h.textContent=msg;h.className='hint'+(cls?' '+cls:'');t.classList.toggle('err',cls==='bad')},400);});
+setTimeout(()=>{if(!msg&&m){const hp=$('h-pass');msg=($('permit').value&&$('permit').value!==m[1]?'Permit '+$('permit').value+' · ':'')+(hp&&hp.textContent?hp.textContent:'pass '+m[2]);cls=hp?hp.className.replace('hint','').trim():''}const h=$('h-tpin');h.textContent=msg;h.className='hint'+(cls?' '+cls:'');t.classList.toggle('err',cls==='bad')},400);});
 $('staff').addEventListener('change',renderRecent);
 $('pump').addEventListener('change',()=>update());
-function clearForm(){['tpin','lr','pass','truck','vendor','owner','ownerMob','driver','driverMob','dl','po','slip','gross','tare','remarks','brcomm'].forEach(k=>$(k).value='');if(VKEY&&M.vendorName)$('vendor').value=M.vendorName;const ht=$('h-tpin');if(ht){ht.textContent='Type permit / pass together';ht.className='hint'}$('tpin').classList.remove('err');$('cash').value='0';$('hsd').value='0';$('pump').value='';$('ack').checked=false;dup={tp:'',taken:null};update();}
+function clearForm(){['tpin','lr','pass','truck','vendor','owner','ownerMob','driver','driverMob','dl','po','slip','gross','tare','remarks','brcomm'].forEach(k=>$(k).value='');if(VKEY&&M.vendorName)$('vendor').value=M.vendorName;const ht=$('h-tpin');if(ht){ht.textContent='Last 4 digits of permit are enough, like L2075/231';ht.className='hint'}$('tpin').classList.remove('err');$('cash').value='0';$('hsd').value='0';$('pump').value='';$('ack').checked=false;dup={tp:'',taken:null};update();}
 $('clear').addEventListener('click',()=>{clearForm();$('msgs').innerHTML=''});
 
 async function submit(kind,rec,okText){LS.set('gd_staff',rec.by);LS.set('gd_point',rec.point);
