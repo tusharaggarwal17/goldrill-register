@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goldrill loading entry</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7d2f13">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<script>
+window.API_URL='https://script.google.com/macros/s/AKfycbxFAvQPca46Wmku3pWYM_5Fa80DLcnh7fGJg0JO4yBJmBcXazf3LM8iU1YswBwLL6jB/exec';
+window.GAPI=async(fn,args)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
+ try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args,pin:localStorage.getItem('gd_pin')||'',vkey:(new URLSearchParams(location.search).get('v')||'')}),redirect:'follow',signal:c.signal});
+  if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j.error==='PIN'&&!window._pinAsked){window._pinAsked=1;const p=prompt('Enter the Goldrill app PIN (ask the office)');if(p){localStorage.setItem('gd_pin',p.trim());window._pinAsked=0;return window.GAPI(fn,args)}}
+  if(j.error==='PIN')throw new Error('Wrong PIN');if(j.error)throw new Error(j.error);return j.result}finally{clearTimeout(t)}};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ef,#15110f);--card:light-dark(#fff,#211b18);--ink:light-dark(#1d1613,#f1ebe6);--mut:light-dark(#6d625b,#a89c94);--line:light-dark(#ddd3cb,#3a302b);--ore:light-dark(#9a3d1c,#e0784f);--oreb:#7d2f13;--ok:light-dark(#1f7a45,#5cc98a);--bad:light-dark(#b3261e,#ff8a80);--warn:light-dark(#8a5a00,#f0c060)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--ore);border-color:var(--ore);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--ore);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--oreb);color:#fff;padding:14px max(4vw,16px) 0}
+header .top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+header h1{font-size:clamp(26px,5vw,36px)}
+header small{opacity:.85}
+#status{font-size:14px;padding:6px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap}
+#status b{color:var(--warn)}
+#status .btn{min-height:32px;padding:2px 10px;font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+.entry{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.entry{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font:700 20px "Barlow Condensed",sans-serif;color:var(--ore);margin-bottom:8px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:420px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+label span.req{color:var(--bad)}
+.in{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 10px;font-size:17px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.in.err{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.in[readonly]{background:transparent;font-weight:600}
+.hint{font-size:13px;min-height:18px;margin-top:3px;color:var(--mut)}
+.hint.bad{color:var(--bad);font-weight:600}.hint.ok{color:var(--ok)}.hint.warn{color:var(--warn);font-weight:600}
+.pcard{font-size:14px;margin-top:6px;padding:8px 10px;border-left:4px solid var(--ore);background:var(--card);border-radius:0 8px 8px 0}
+.msgs{margin:0 0 14px;padding:0;list-style:none}
+.msgs li{padding:8px 12px;border-radius:8px;margin-bottom:6px;font-weight:600}
+.msgs .bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.msgs .warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.msgs .ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--warn)}
+.chk input{width:22px;height:22px}
+.slip{position:sticky;top:12px;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:16px 18px}
+.slip h2{font-size:24px;border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.slip h2 span{color:var(--ore)}
+.slip dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.slip dt{color:var(--mut)}.slip dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;overflow-wrap:anywhere}
+.slip .net{border-top:2px solid var(--ink);margin-top:10px;padding-top:8px;display:flex;justify-content:space-between;align-items:baseline}
+.slip .net b{font:700 clamp(36px,7vw,48px) "Barlow Condensed",sans-serif;color:var(--ore)}
+.recent{margin-top:16px;font-size:14px}
+.recent h3{font-size:18px;margin-bottom:6px}
+.recent li{padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.recent ul{list-style:none;margin:0;padding:0}
+.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+.tabs a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px 8px 0 0;font-weight:600;white-space:nowrap;opacity:.85}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+@media(max-width:560px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mode{display:none}.mode.on{display:block}
+.cashbox dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}
+.cashbox dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.cashbox .neg{color:var(--bad)}
+</style>
+<style>
+#bilty{display:none}
+@media print{body *{visibility:hidden}#bilty,#bilty *{visibility:visible}#bilty{display:block;position:absolute;left:0;top:0;margin:0;font:11px/1.25 "Courier New",monospace;white-space:pre}@page{size:80mm auto;margin:2mm}}
+.recent li button{min-height:32px;padding:2px 10px;font-size:13px;margin-left:6px}
+</style>
+<script>
+/* Freight challan (bilty) for a 3-inch thermal printer.
+   Bilty.plain(e, s) -> text for normal printing
+   Bilty.rawbt(e, s) -> link that sends it to the RawBT app (Android, Bluetooth printer) */
+window.Bilty = (function () {
+  var ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve',
+    'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  function two(n) { return n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : ''); }
+  function three(n) { var h = Math.floor(n / 100), r = n % 100; return (h ? ones[h] + ' Hundred' + (r ? ' ' : '') : '') + (r ? two(r) : ''); }
+  function words(n) {
+    n = Math.round(+n || 0); if (!n) return 'Zero Only';
+    var cr = Math.floor(n / 10000000), lk = Math.floor(n / 100000) % 100, th = Math.floor(n / 1000) % 100, rest = n % 1000, p = [];
+    if (cr) p.push(two(cr) + ' Crore'); if (lk) p.push(two(lk) + ' Lakh'); if (th) p.push(two(th) + ' Thousand'); if (rest) p.push(three(rest));
+    return p.join(' ') + ' Only';
+  }
+  function rs(n) { return 'Rs ' + Math.round(+n || 0).toLocaleString('en-IN') + '/-'; }
+  function dmy(k) { return k ? k.slice(8, 10) + '.' + k.slice(5, 7) + '.' + k.slice(2, 4) : ''; }
+  function wt(v) { var x = parseFloat(v); return isNaN(x) ? '' : x.toFixed(3); }
+  function asc(s) { return String(s == null ? '' : s).replace(/[^\x20-\x7E]/g, '').trim(); }
+
+  function text(e, s) {
+    var W = +s.width || 48, out = [];
+    var line = function (c) { return new Array(W + 1).join(c || '-'); };
+    var center = function (t) { t = asc(t).slice(0, W); var p = Math.floor((W - t.length) / 2); return new Array(p + 1).join(' ') + t; };
+    var wrap = function (label, val) {
+      label = String(label).replace(/[^\x20-\x7E]/g, ''); val = asc(val); var pad = label.length, room = W - pad, rows = [];
+      if (!val) return [label];
+      while (val.length) { var cut = val.length <= room ? val.length : (val.lastIndexOf(' ', room) > 0 ? val.lastIndexOf(' ', room) : room);
+        rows.push((rows.length ? new Array(pad + 1).join(' ') : label) + val.slice(0, cut)); val = val.slice(cut).trim(); }
+      return rows;
+    };
+    var pair = function (a, b) { a = asc(a); b = asc(b); var gap = W - a.length - b.length; return gap >= 1 ? a + new Array(gap + 1).join(' ') + b : a + ' ' + b; };
+    var push = function (x) { [].concat(x).forEach(function (r) { out.push(r); }); };
+    var copies = String(s.copies || 'DRIVER COPY').split(',').map(asc).filter(String);
+    var total = (+e.cash || 0) + (+e.hsd || 0);
+    var all = [];
+    copies.forEach(function (copy) {
+      out = [];
+      push('@@BIG' + center(s.company || 'GOLDRILL MINING PVT. LTD.'));
+      push(center(s.address1)); push(center(s.address2));
+      push(center('Mob. No. ' + s.mobile + '  GSTIN - ' + s.gstin));
+      if (s.license) push(center('License No. - ' + s.license));
+      push('@@BOLD' + center('FREIGHT CHALLAN'));
+      push(center('(' + copy + ')'));
+      push(line('='));
+      push('@@BOLD' + pair('No.: ' + e.lr, 'Date: ' + dmy(e.date)));
+      push(wrap('From : ', String(e.point || '').replace(/ MINES/i, '')));
+      push(wrap('To   : ', e.consignee ? e.dest + ' (' + e.consignee + ')' : e.dest));
+      push(line());
+      push('@@BOLD' + 'Vehicle No.: ' + asc(e.truck));
+      push(wrap('T.P. No.   : ', e.tp));
+      push(wrap('Material   : ', e.material || 'FINES'));
+      if (e.po) push(wrap('P.O. No.   : ', e.po));
+      push(wrap('Owner Name : ', e.owner));
+      if (e.ownerMob) push(wrap('Owner Mob. : ', e.ownerMob));
+      push(wrap('Driver     : ', e.driver));
+      push(wrap('D.L. No.   : ', e.dl));
+      if (e.driverMob) push(wrap('Driver Mob.: ', e.driverMob));
+      if (e.vendor) push(wrap('Vendor     : ', e.vendor));
+      push(line());
+      var half = Math.floor(W / 2);
+      var col = function (a, b) { a = asc(a); return a + new Array(Math.max(1, half - a.length) + 1).join(' ') + asc(b); };
+      push('@@BOLD' + col('LOADING WT.', 'UNLOADING WT.'));
+      push(col('Gross : ' + wt(e.gross), 'Gross : ________'));
+      push(col('Tare  : ' + wt(e.tare), 'Tare  : ________'));
+      push('@@BOLD' + col('Net   : ' + wt(e.net), 'Net   : ________'));
+      push(line());
+      push(wrap('Cash Advance : ', rs(e.cash)));
+      push(wrap('(In words)   : ', words(e.cash)));
+      push(wrap('HSD Advance  : ', rs(e.hsd)));
+      if (+e.hsd > 0) { push(wrap('Pump         : ', e.pump)); push(wrap('Slip No.     : ', e.slip)); }
+      push('@@BOLD' + wrap('Total Adv.   : ', rs(total))[0]);
+      push(line());
+      push(''); push(''); push('');
+      push(col('Driver/Owner Sign', 'For ' + (s.company || 'GOLDRILL').split(' ')[0]));
+      push(col('', 'Loading Staff Sign'));
+      push(''); push(''); push('');
+      push(col('Authorised Signatory', 'Unloading Staff Sign'));
+      push(line('='));
+      all.push(out.slice());
+    });
+    return all;
+  }
+
+  function plain(e, s) { return text(e, s).map(function (c) { return c.map(function (l) { return l.replace(/^@@(BIG|BOLD)/, ''); }).join('\n'); }).join('\n\n\n'); }
+
+  function escpos(e, s) {
+    var ESC = '\x1b', GS = '\x1d', b = ESC + '@';
+    text(e, s).forEach(function (copy) {
+      copy.forEach(function (l) {
+        if (l.indexOf('@@BIG') === 0) b += ESC + 'E\x01' + GS + '!\x01' + l.slice(5) + GS + '!\x00' + ESC + 'E\x00\n';
+        else if (l.indexOf('@@BOLD') === 0) b += ESC + 'E\x01' + l.slice(6) + ESC + 'E\x00\n';
+        else b += l + '\n';
+      });
+      b += '\n\n\n' + GS + 'V\x42\x00';
+    });
+    return b;
+  }
+  function rawbt(e, s) { return 'intent:base64,' + btoa(escpos(e, s)) + '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;'; }
+  return { words: words, text: text, plain: plain, rawbt: rawbt };
+})();
+</script>
+
+</head>
+<body>
+<header>
+  <div class="top"><h1>Goldrill loading entry</h1><small id="pt-label"></small></div>
+  <nav class="tabs" aria-label="Entry type"><a href="#" data-m="trip">Loaded trip</a><a href="#" data-m="cancel">Cancel LR</a><a href="#" data-m="cash">Cash</a></nav>
+</header>
+<div id="status" role="status"><span id="conn">Loading permits…</span><span id="qinfo"></span></div>
+<main>
+<ul class="msgs" id="msgs" aria-live="polite"></ul>
+<div id="printbar" class="actions" hidden style="margin:-6px 0 16px"><a class="btn pri" id="pr-raw" target="_top" style="text-decoration:none;display:inline-flex;align-items:center">Print bilty (Bluetooth printer)</a><button class="btn" type="button" id="pr-sys">Print / PDF</button><span class="hint" id="pr-info"></span></div>
+<pre id="bilty" aria-hidden="true"></pre>
+<div class="who">
+  <div><label for="staff">Your name <span class="req">*</span></label><input class="in" id="staff" maxlength="40"><div class="hint" id="h-staff"></div></div>
+  <div><label for="point">Loading point <span class="req">*</span></label><select class="in" id="point"></select><div class="hint"></div></div>
+  <div><label for="date">Date <span class="req">*</span></label><input class="in" id="date" type="date"><div class="hint" id="h-date"></div></div>
+</div>
+
+<section class="mode" id="m-trip">
+<div class="entry">
+<form id="f" novalidate autocomplete="off">
+  <fieldset><legend>Permit and pass</legend>
+    <div><label for="tpin">TP no (permit/pass) <span class="req">*</span></label><input class="in" id="tpin" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="L122600693/231"><div class="hint" id="h-tpin">Type permit / pass together</div><select class="in" id="permit" style="display:none" aria-hidden="true" tabindex="-1"></select><div id="pcard"></div></div>
+    <div class="g3" style="margin-top:12px">
+      <div><label for="lr">LR no <span class="req">*</span></label><input class="in" id="lr" inputmode="numeric" maxlength="10"><div class="hint" id="h-lr"></div></div>
+      <div style="display:none"><label for="pass">Pass no <span class="req">*</span></label><input class="in" id="pass" inputmode="numeric" maxlength="6"><div class="hint" id="h-pass"></div></div>
+      <div style="display:none"><label for="tp">TP no</label><input class="in" id="tp" readonly tabindex="-1"><div class="hint">Permit / pass</div></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>Truck and vendor</legend>
+    <div class="g2">
+      <div><label for="truck">Truck no <span class="req">*</span></label><input class="in" id="truck" list="trucks" maxlength="16" autocapitalize="characters" placeholder="OD14AB1234"><datalist id="trucks"></datalist><div class="hint" id="h-truck"></div></div>
+      <div><label for="vendor">Vendor <span class="req">*</span></label><input class="in" id="vendor" list="vendors" maxlength="40" autocapitalize="characters" placeholder="Who gave the truck"><datalist id="vendors"></datalist><div class="hint" id="h-vendor"></div></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>Owner and driver</legend>
+    <div class="g2">
+      <div><label for="owner">Owner name</label><input class="in" id="owner" maxlength="40" autocapitalize="characters"><div class="hint"></div></div>
+      <div><label for="ownerMob">Owner mobile</label><input class="in" id="ownerMob" inputmode="tel" maxlength="10"><div class="hint" id="h-ownerMob"></div></div>
+      <div><label for="driver">Driver name &amp; address <span class="req">*</span></label><input class="in" id="driver" maxlength="60" autocapitalize="characters"><div class="hint" id="h-driver"></div></div>
+      <div><label for="driverMob">Driver mobile</label><input class="in" id="driverMob" inputmode="tel" maxlength="10"><div class="hint" id="h-driverMob"></div></div>
+      <div><label for="dl">D.L. no</label><input class="in" id="dl" maxlength="20" autocapitalize="characters"><div class="hint"></div></div>
+      <div><label for="po">P.O. no</label><input class="in" id="po" maxlength="20"><div class="hint"></div></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>Weight (tonnes)</legend>
+    <div class="g3">
+      <div><label for="gross">Gross <span class="req">*</span></label><input class="in" id="gross" inputmode="decimal" maxlength="6"><div class="hint" id="h-gross"></div></div>
+      <div><label for="tare">Tare <span class="req">*</span></label><input class="in" id="tare" inputmode="decimal" maxlength="6"><div class="hint" id="h-tare"></div></div>
+      <div><label for="net">Net</label><input class="in" id="net" readonly tabindex="-1"><div class="hint">Gross − tare</div></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>Advance to driver (₹)</legend>
+    <div class="g3">
+      <div><label for="cash">Cash DV <span class="req">*</span></label><input class="in" id="cash" inputmode="numeric" maxlength="6" value="0"><div class="hint" id="h-cash"></div></div>
+      <div><label for="hsd">HSD <span class="req">*</span></label><input class="in" id="hsd" inputmode="numeric" maxlength="6" value="0"><div class="hint" id="h-hsd"></div></div>
+      <div><label for="pump">Pump</label><select class="in" id="pump"></select><div class="hint" id="h-pump"></div></div>
+    </div>
+    <div class="g3" style="margin-top:12px"><div><label for="slip">HSD slip no</label><input class="in" id="slip" maxlength="12"><div class="hint" id="h-slip"></div></div></div>
+  </fieldset>
+  <fieldset><legend>Rate and broker</legend>
+    <div class="g3">
+      <div><label for="rate">Rate</label><input class="in" id="rate" inputmode="decimal" maxlength="7"><div class="hint" id="h-rate">From permit</div></div>
+      <div><label for="brcomm">BR comm</label><input class="in" id="brcomm" inputmode="decimal" maxlength="7"><div class="hint"></div></div>
+      <div><label for="broker">Broker</label><input class="in" id="broker" maxlength="30" value="GOLDRILL"><div class="hint"></div></div>
+    </div>
+    <div style="margin-top:12px"><label for="remarks">Remarks</label><input class="in" id="remarks" maxlength="80"></div>
+  </fieldset>
+  <div class="actions">
+    <button class="btn pri" type="submit" id="save">Save trip</button>
+    <button class="btn" type="button" id="clear">Clear</button>
+    <label class="chk" id="ackw" hidden><input type="checkbox" id="ack"> I checked the warnings</label>
+  </div>
+</form>
+<aside>
+  <div class="slip" aria-label="Trip slip preview">
+    <h2>LR <span id="s-lr">—</span></h2>
+    <dl>
+      <dt>TP no</dt><dd id="s-tp">—</dd>
+      <dt>Date</dt><dd id="s-date">—</dd>
+      <dt>Truck</dt><dd id="s-truck">—</dd>
+      <dt>Vendor</dt><dd id="s-vendor">—</dd>
+      <dt>To</dt><dd id="s-dest">—</dd>
+      <dt>Gross / tare</dt><dd id="s-gt">—</dd>
+      <dt>Wheels</dt><dd id="s-w">—</dd>
+      <dt>Cash + HSD</dt><dd id="s-adv">—</dd>
+      <dt>Pump</dt><dd id="s-pump">—</dd>
+    </dl>
+    <div class="net"><span>Net weight</span><b id="s-net">0.00</b></div>
+  </div>
+  <div class="recent"><h3 id="rh">My entries today</h3><ul id="recent"><li>None yet.</li></ul></div>
+</aside>
+</div>
+</section>
+
+<section class="mode" id="m-cancel">
+<form id="fc" novalidate autocomplete="off" style="max-width:560px">
+  <fieldset><legend>Cancel an LR</legend>
+    <p class="hint" style="margin:0 0 10px">Use this when an LR slip is spoilt or not used. It shows as CANCEL in the daily sheet.</p>
+    <div class="g2">
+      <div><label for="clr">LR no <span class="req">*</span></label><input class="in" id="clr" inputmode="numeric" maxlength="10"><div class="hint" id="h-clr"></div></div>
+      <div><label for="cgroup">LR book</label><select class="in" id="cgroup"></select><div class="hint"></div></div>
+    </div>
+    <div style="margin-top:12px"><label for="creason">Reason</label><input class="in" id="creason" maxlength="80" placeholder="Spoilt slip, truck did not load…"></div>
+  </fieldset>
+  <button class="btn pri" type="submit">Save cancelled LR</button>
+</form>
+</section>
+
+<section class="mode" id="m-cash">
+<div class="entry">
+<form id="fm" novalidate autocomplete="off">
+  <fieldset><legend>Cash entry</legend>
+    <div><label for="ctype">Type <span class="req">*</span></label>
+      <select class="in" id="ctype"><option value="RECEIVED">Money received (other - not Tushar Sir / Ugrasen ji)</option><option value="TRANSFER DISCOUNT">Transfer discount / charges</option><option value="EXPENSE">Expense</option><option value="OPENING BALANCE">Opening balance (first day only)</option></select></div>
+    <div class="g2" style="margin-top:12px" id="recv">
+      <div><label for="cfrom">From whom <span class="req">*</span></label><input class="in" id="cfrom" list="froms" maxlength="40" placeholder="RANJAN TUSAR SIR"><datalist id="froms"><option value="RANJAN TUSAR SIR"><option value="VIJAY TUSAR SIR"></datalist></div>
+      <div><label for="ctime">When</label><select class="in" id="ctime"><option>MORNING</option><option>EVENING</option><option>NIGHT</option><option value="">—</option></select></div>
+    </div>
+    <div style="margin-top:12px" id="descw"><label for="cdesc">What for <span class="req">*</span></label><input class="in" id="cdesc" maxlength="60" placeholder="BIKE REPAIR"></div>
+    <div style="margin-top:12px"><label for="camt">Amount ₹ <span class="req">*</span></label><input class="in" id="camt" inputmode="numeric" maxlength="8"></div>
+  </fieldset>
+  <button class="btn pri" type="submit">Save cash entry</button>
+</form>
+<aside><div class="slip cashbox" aria-label="Cash in hand today"><h2>Cash in hand <span id="cb-date"></span></h2><dl id="cb"><dt>Loading…</dt><dd></dd></dl><div class="net"><span>Closing balance</span><b id="cb-close">—</b></div></div></aside>
+</div>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const VKEY=(new URLSearchParams(location.search).get('v')||'').replace(/[^A-Za-z0-9]/g,'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dmy=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(2,4):'';
+const num=v=>{const x=parseFloat(String(v).replace(/,/g,''));return isNaN(x)?null:x};
+const inr=n=>(n<0?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const STATES='AN AP AR AS BR CG CH DD DL DN GA GJ HP HR JH JK KA KL LA LD MH ML MN MP MZ NL OD OR PB PY RJ SK TN TR TS UK UA UP WB'.split(' ');
+const wheelsFor=g=>g==null?'':g<44?14:g<52?16:18;
+const run=(fn,...a)=>window.GAPI(fn,a);
+
+let M=LS.get('gd_masters2',{permits:[],points:[],pumps:[],vendors:[],trucks:[],lastVendor:{},recent:[]});
+let mine=LS.get('gd_mine2',[]);
+const queue=()=>LS.get('gd_queue2',[]);
+const allTrips=()=>M.recent.concat(mine).concat(queue().filter(q=>q.kind!=='cash'));
+
+let curMode='trip';
+function mode(m){curMode=['trip','cancel','cash'].includes(m)?m:'trip';
+ document.querySelectorAll('.mode').forEach(s=>s.classList.toggle('on',s.id==='m-'+curMode));
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.m===curMode)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('msgs').innerHTML='';if(curMode==='cash')loadCash();}
+document.querySelector('.tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-m]');if(!a)return;e.preventDefault();mode(a.dataset.m)});
+
+function fillSelect(el,items,blank,val){el.innerHTML=(blank?'<option value="">'+esc(blank)+'</option>':'')+items.map(i=>'<option value="'+esc(i.v)+'">'+esc(i.t)+'</option>').join('');if(val!=null)el.value=val;}
+const groups=()=>[...new Set(M.permits.map(p=>p.group||'ALL DESTINATION'))];
+function renderMasters(){const pt=$('point').value||LS.get('gd_point','')||M.points[0]||'';
+ fillSelect($('point'),M.points.map(p=>({v:p,t:p})),M.points.length?null:'No loading points yet',pt);$('pt-label').textContent=$('point').value;
+ permitOptions();
+ fillSelect($('pump'),M.pumps.map(p=>({v:p,t:p})),'No pump (HSD 0)',$('pump').value);
+ fillSelect($('cgroup'),groups().map(g=>({v:g,t:g==='ALL DESTINATION'?'All destination book':g+' book'})),null,$('cgroup').value);
+ $('trucks').innerHTML=M.trucks.map(t=>'<option value="'+esc(t)+'">').join('');
+ $('vendors').innerHTML=M.vendors.map(t=>'<option value="'+esc(t)+'">').join('');vendorMode();update();}
+function vendorMode(){if(!VKEY)return;document.querySelectorAll('.tabs a[data-m=cancel],.tabs a[data-m=cash]').forEach(a=>a.style.display='none');
+if(M.badLink){$('conn').textContent='This vendor link is not valid — ask Goldrill office for a new link';$('save').disabled=true;return}
+const vn=M.vendorName||'';if(vn){$('vendor').value=vn;$('vendor').readOnly=true;$('pt-label').textContent='Vendor: '+vn+' · '+$('point').value;}}
+function permitOptions(){const pt=$('point').value,cur=$('permit').value;
+ const nk=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''),a=nk(pt);
+const list=M.permits.filter(p=>{if(p.active===false)return false;const b=nk(p.point);return !b||!a||a===b||a.startsWith(b)||b.startsWith(a)});
+ fillSelect($('permit'),list.map(p=>({v:p.no,t:p.no+' — '+(p.dest||'')})),list.length?'Choose permit':'No active permits for this point',cur);}
+const P=no=>M.permits.find(p=>p.no===no);
+
+const F=['staff','point','date','lr','permit','pass','truck','vendor','owner','ownerMob','driver','driverMob','dl','po','gross','tare','cash','hsd','pump','slip','rate','brcomm','broker','remarks'];
+$('date').value=today();$('staff').value=LS.get('gd_staff','');
+function vals(){const o={};F.forEach(k=>o[k]=$(k).value.trim());o.truck=o.truck.toUpperCase().replace(/[\s-]/g,'');o.vendor=o.vendor.toUpperCase();o.pass=o.pass.replace(/^0+/,'');
+ o.g=num(o.gross);o.t=num(o.tare);o.n=o.g!=null&&o.t!=null?Math.round((o.g-o.t)*100)/100:null;o.c=num(o.cash||0);o.h=num(o.hsd||0);o.tp=o.permit&&o.pass?o.permit+'/'+o.pass:'';o.w=wheelsFor(o.g);return o;}
+function hint(id,msg,cls){const h=$('h-'+id);if(h){h.textContent=msg||'';h.className='hint'+(cls?' '+cls:'');}const i=$(id);if(i)i.classList.toggle('err',cls==='bad');}
+function check(o,final){const bad=[],warn=[];
+ ['staff','pass','truck','vendor','gross','tare','date','cash','hsd','pump','lr'].forEach(k=>hint(k,''));
+ const need=(k,ok,msg)=>{if(!ok){bad.push(msg);hint(k,msg,'bad')}};
+ if(final){need('staff',o.staff,'Enter your name');need('point',o.point,'Choose loading point');need('permit',o.permit,'Choose a permit');need('lr',o.lr,'Enter LR number');need('vendor',o.vendor,'Enter the vendor');}
+ if(o.pass||final) need('pass',/^\d{1,6}$/.test(o.pass),'Pass must be a number, like 245');
+ if(o.truck){const bh=/^\d{2}BH\d{4}[A-Z]{1,2}$/.test(o.truck);const m=bh?['',o.truck.slice(2,4)==='BH'?'BH':'']:o.truck.match(/^([A-Z]{2})(\d{1,2})([A-Z]{0,3})(\d{4})$/);
+   if(!m){bad.push('Truck number looks wrong: '+o.truck);hint('truck','Format like OD14AB1234 or 22BH1234AA','bad')}
+   else if(!bh&&!STATES.includes(m[1])){bad.push('"'+m[1]+'" is not a state code in '+o.truck);hint('truck','"'+m[1]+'" is not a state code. OD, JH, WB…?','bad')}
+   else{const seen=allTrips().filter(e=>e.truck===o.truck&&e.date===o.date);
+     if(seen.length){warn.push(o.truck+' already has a trip on this date ('+seen.map(e=>e.tp).join(', ')+')');hint('truck','Already loaded today: '+seen.map(e=>e.tp).join(', '),'warn')}
+     else hint('truck',M.trucks.includes(o.truck)?'Known truck':'New truck — check the number',M.trucks.includes(o.truck)?'ok':'warn');}
+ } else if(final) need('truck',false,'Enter truck number');
+ if(o.vendor&&!M.vendors.includes(o.vendor))hint('vendor','New vendor — will be added to the list','warn');
+ else if(o.vendor&&M.lastVendor[o.truck]&&M.lastVendor[o.truck]!==o.vendor)hint('vendor','Last time this truck was with '+M.lastVendor[o.truck],'warn');
+ if(o.gross||final) need('gross',o.g!=null&&o.g>0,'Enter gross weight');
+ if(o.tare||final) need('tare',o.t!=null&&o.t>0,'Enter tare weight');
+ if(o.g!=null&&o.t!=null){if(o.t>=o.g){bad.push('Tare must be less than gross');hint('tare','Tare is not less than gross','bad')}
+   else if(o.g>99){bad.push('Weights must be in tonnes, not kg');hint('gross','Use tonnes, like 41.98','bad')}
+   else{if(o.g<20||o.g>60){warn.push('Gross '+o.g+' t is unusual');hint('gross','Unusual — check','warn')}
+        if(o.t<7||o.t>20){warn.push('Tare '+o.t+' t is unusual');hint('tare','Unusual — check','warn')}}}
+ if(o.c==null||o.c<0){bad.push('Cash must be 0 or more');hint('cash','Enter a number','bad')}else if(o.c>20000){warn.push('Cash ₹'+o.c+' is high');hint('cash','High — check','warn')}
+ if(o.h==null||o.h<0){bad.push('HSD must be 0 or more');hint('hsd','Enter a number','bad')}else if(o.h>40000){warn.push('HSD ₹'+o.h+' is high');hint('hsd','High — check','warn')}
+ if(o.h>0&&!o.pump){bad.push('Choose the pump for the diesel');hint('pump','Needed when HSD is more than 0','bad')}
+ if(o.h===0&&o.pump)hint('pump','Pump ignored: HSD is 0','warn');
+ ['ownerMob','driverMob','slip'].forEach(k=>hint(k,''));hint('driver','');
+ if(final&&!o.driver){bad.push('Enter driver name');hint('driver','Needed for the bilty','bad')}
+ ['ownerMob','driverMob'].forEach(k=>{if(o[k]&&!/^[6-9]\d{9}$/.test(o[k])){warn.push((k==='ownerMob'?'Owner':'Driver')+' mobile should be 10 digits');hint(k,'10 digits','warn')}});
+ if(o.h>0&&!o.slip){warn.push('HSD slip no is empty');hint('slip','Write the pump slip number','warn')}
+ if(o.date&&o.date!==today()){warn.push('Date is not today ('+dmy(o.date)+')');hint('date','Not today','warn')}
+ if(o.lr&&allTrips().some(e=>e.lr===o.lr)){bad.push('LR '+o.lr+' is already used');hint('lr','Already used','bad')}
+ return {bad,warn};}
+let dup={tp:'',taken:null};
+function dupCheck(o){if(!o.tp||!/^\d+$/.test(o.pass)||dup.tp===o.tp)return;dup={tp:o.tp,taken:null};
+ const local=allTrips().find(e=>e.tp===o.tp);if(local){dup.taken=local.truck;update();return}
+ run('checkTp',o.tp).then(t=>{if(dup.tp===o.tp){dup.taken=t||false;update()}}).catch(()=>{});}
+function update(final){const o=vals(),p=P(o.permit);
+ $('tp').value=o.tp;$('net').value=o.n!=null&&o.n>0?o.n.toFixed(2):'';
+ $('pcard').innerHTML=p?'<div class="pcard">To <b>'+esc(p.dest)+'</b>'+(p.consignee?' · '+esc(p.consignee):'')+' · '+esc(p.group||'')+' book</div>':'';
+ $('s-lr').textContent=o.lr||'—';$('s-tp').textContent=o.tp||'—';$('s-date').textContent=o.date?dmy(o.date):'—';$('s-truck').textContent=o.truck||'—';$('s-vendor').textContent=o.vendor||'—';$('s-dest').textContent=p?p.dest:'—';
+ $('s-gt').textContent=(o.g??'—')+' / '+(o.t??'—');$('s-w').textContent=o.w?o.w+' wheels':'—';$('s-adv').textContent='₹'+(o.c||0)+' + ₹'+(o.h||0);$('s-pump').textContent=o.h>0?(o.pump||'not chosen'):'—';
+ $('s-net').textContent=o.n!=null&&o.n>0?o.n.toFixed(2):'0.00';
+ const r=check(o,final);
+ if(o.tp&&dup.tp===o.tp&&dup.taken){r.bad.push('Pass '+o.tp+' is already entered (truck '+dup.taken+')');hint('pass','Already entered: '+dup.taken,'bad')}
+ else if(o.tp&&dup.tp===o.tp&&dup.taken===false)hint('pass','Pass is free','ok');
+ dupCheck(o);
+ $('ackw').hidden=!r.warn.length;
+ $('msgs').innerHTML=(final||r.bad.length||r.warn.length)?r.bad.map(m=>'<li class="bad">'+esc(m)+'</li>').join('')+r.warn.map(m=>'<li class="warn">'+esc(m)+'</li>').join(''):'';
+ return {o,r};}
+let rateTouched=false;
+$('f').addEventListener('input',e=>{const t=e.target;if(t.id==='truck'||t.id==='vendor'){const s=t.selectionStart;t.value=t.value.toUpperCase();t.setSelectionRange(s,s)}
+ if(t.id==='rate')rateTouched=true;
+ if(t.id==='truck'){const k=t.value.replace(/[\s-]/g,'');const v=M.lastVendor[k];if(v&&!$('vendor').value)$('vendor').value=v;const ti=(M.truckInfo||{})[k];if(ti)['owner','ownerMob','driver','driverMob','dl'].forEach(f=>{if(!$(f).value&&ti[f])$(f).value=ti[f]})}
+ if(['owner','driver','dl'].includes(t.id)){const s=t.selectionStart;t.value=t.value.toUpperCase();t.setSelectionRange(s,s)}
+ update()});
+['staff','date'].forEach(k=>$(k).addEventListener('input',()=>update()));
+$('point').addEventListener('change',()=>{LS.set('gd_point',$('point').value);$('pt-label').textContent=$('point').value;permitOptions();update();if(curMode==='cash')loadCash()});
+$('date').addEventListener('change',()=>{if(curMode==='cash')loadCash();renderRecent()});
+$('permit').addEventListener('change',()=>{const p=P($('permit').value);if(!rateTouched)$('rate').value=p&&p.rate!==''?p.rate:'';update()});
+$('tpin').addEventListener('input',()=>{const t=$('tpin'),s=t.selectionStart;t.value=t.value.toUpperCase();try{t.setSelectionRange(s,s)}catch(err){}
+const v=t.value.replace(/\s/g,''),m=v.match(/^([A-Z]+\d+)\/0*(\d{1,6})$/);let msg='',cls='';
+if(!v){$('permit').value='';$('pass').value='';msg='Type permit / pass together'}
+else if(!m){$('pass').value='';const after=v.split('/')[1];msg=v.includes('/')?(after?'Type like L122600693/231':'Now type the pass number'):'Add / and the pass number';cls=after?'bad':''}
+else{const pn=m[1];$('pass').value=m[2];$('permit').value=pn;
+ if($('permit').value!==pn){const p=P(pn);$('permit').value='';msg=p?(p.active===false?'Permit '+pn+' is closed (Active = NO)':'Permit '+pn+' is not for this loading point'):'Permit '+pn+' not found — ask the office to add it';cls='bad'}}
+if($('permit').value!==($('permit').dataset.last||'')){$('permit').dataset.last=$('permit').value;$('permit').dispatchEvent(new Event('change'))}
+setTimeout(()=>{if(!msg&&m){const hp=$('h-pass');msg=hp&&hp.textContent?hp.textContent:'Permit '+m[1]+' · pass '+m[2];cls=hp?hp.className.replace('hint','').trim():''}const h=$('h-tpin');h.textContent=msg;h.className='hint'+(cls?' '+cls:'');t.classList.toggle('err',cls==='bad')},400);});
+$('staff').addEventListener('change',renderRecent);
+$('pump').addEventListener('change',()=>update());
+function clearForm(){['tpin','lr','pass','truck','vendor','owner','ownerMob','driver','driverMob','dl','po','slip','gross','tare','remarks','brcomm'].forEach(k=>$(k).value='');if(VKEY&&M.vendorName)$('vendor').value=M.vendorName;const ht=$('h-tpin');if(ht){ht.textContent='Type permit / pass together';ht.className='hint'}$('tpin').classList.remove('err');$('cash').value='0';$('hsd').value='0';$('pump').value='';$('ack').checked=false;dup={tp:'',taken:null};update();}
+$('clear').addEventListener('click',()=>{clearForm();$('msgs').innerHTML=''});
+
+async function submit(kind,rec,okText){LS.set('gd_staff',rec.by);LS.set('gd_point',rec.point);
+ try{const res=await run(kind==='cash'?'saveCash':'saveEntry',rec);
+   if(!res.ok){$('msgs').innerHTML='<li class="bad">'+esc(res.msg)+'</li>';return false}
+   if(kind!=='cash'){mine.push(rec);LS.set('gd_mine2',mine.filter(x=>x.date>=today()))}
+   $('msgs').innerHTML='<li class="ok">Saved '+esc(okText)+'</li>';return true}
+ catch(err){const q=queue();rec.kind=kind;q.push(rec);LS.set('gd_queue2',q);queueInfo();
+   $('msgs').innerHTML='<li class="warn">No signal — kept on this phone, will send by itself: '+esc(okText)+'</li>';return true}}
+
+$('f').addEventListener('submit',async e=>{e.preventDefault();const {o,r}=update(true);
+ if(r.bad.length){$('msgs').scrollIntoView({block:'nearest'});return}
+ if(r.warn.length&&!$('ack').checked){$('msgs').insertAdjacentHTML('afterbegin','<li class="warn">Tick "I checked the warnings" to save</li>');return}
+ const rec={status:'LOADED',date:o.date,point:o.point,lr:o.lr,permit:o.permit,pass:o.pass,tp:o.tp,truck:o.truck,vendor:o.vendor,gross:o.g,tare:o.t,net:o.n,wheels:o.w,cash:o.c,hsd:o.h,pump:o.h>0?o.pump:'',slip:o.h>0?o.slip:'',owner:o.owner.toUpperCase(),ownerMob:o.ownerMob,driver:o.driver.toUpperCase(),driverMob:o.driverMob,dl:o.dl.toUpperCase(),po:o.po,rate:num(o.rate)??'',brcomm:num(o.brcomm)??'',broker:o.broker||'GOLDRILL',remarks:o.remarks,by:o.staff,vkey:VKEY};
+ $('save').disabled=true;$('save').textContent='Saving…';
+ const ok=await submit('trip',rec,'LR '+rec.lr+' · '+rec.tp+' · '+rec.truck+' · net '+rec.net.toFixed(2));
+ $('save').disabled=false;$('save').textContent='Save trip';
+ if(ok){if(!M.vendors.includes(rec.vendor))M.vendors.push(rec.vendor);M.lastVendor[rec.truck]=rec.vendor;
+   M.truckInfo=M.truckInfo||{};M.truckInfo[rec.truck]={owner:rec.owner,ownerMob:rec.ownerMob,driver:rec.driver,driverMob:rec.driverMob,dl:rec.dl};
+   showPrint(rec);
+   const lr=num(o.lr),keep=$('msgs').innerHTML;clearForm();if(lr!=null)$('lr').value=String(lr+1);$('msgs').innerHTML=keep;renderRecent();$('tpin').focus();}});
+
+$('fc').addEventListener('submit',async e=>{e.preventDefault();const lr=$('clr').value.trim(),by=$('staff').value.trim(),point=$('point').value;
+ if(!by||!point){$('msgs').innerHTML='<li class="bad">Enter your name and loading point at the top</li>';return}
+ if(!/^\d+$/.test(lr)){hint('clr','Enter the LR number','bad');return}
+ if(allTrips().some(x=>x.lr===lr)){hint('clr','LR '+lr+' is already used','bad');return}
+ const rec={status:'CANCEL',date:$('date').value,point,lr,group:$('cgroup').value,remarks:$('creason').value.trim(),broker:'GOLDRILL',by};
+ if(await submit('cancel',rec,'LR '+lr+' as CANCEL')){mine.push(Object.assign({tp:'CANCEL',truck:''},rec));LS.set('gd_mine2',mine);$('clr').value='';$('creason').value='';hint('clr','');renderRecent();}});
+
+function cashForm(){const t=$('ctype').value;$('recv').hidden=t!=='RECEIVED';$('descw').hidden=t==='RECEIVED'||t==='OPENING BALANCE';}
+$('ctype').addEventListener('change',cashForm);cashForm();
+$('fm').addEventListener('submit',async e=>{e.preventDefault();const t=$('ctype').value,by=$('staff').value.trim(),point=$('point').value,amt=num($('camt').value);
+ if(!by||!point){$('msgs').innerHTML='<li class="bad">Enter your name and loading point at the top</li>';return}
+ let desc=t==='RECEIVED'?($('cfrom').value.trim()?'TRANSFER '+$('cfrom').value.trim().toUpperCase()+($('ctime').value?' ('+$('ctime').value+')':''):''):t==='OPENING BALANCE'?'OPENING BALANCE':t==='TRANSFER DISCOUNT'?($('cdesc').value.trim()||'TRANSFER DISCOUNT'):$('cdesc').value.trim();
+ if(!desc){$('msgs').innerHTML='<li class="bad">'+(t==='RECEIVED'?'Enter who sent the money':'Enter what it is for')+'</li>';return}
+ if(!(amt>0)){$('msgs').innerHTML='<li class="bad">Enter the amount</li>';return}
+ if(await submit('cash',{date:$('date').value,point,type:t,desc:desc.toUpperCase(),amount:amt,by},inr(amt)+' · '+desc.toUpperCase())){$('camt').value='';$('cdesc').value='';loadCash();}});
+function loadCash(){const d=$('date').value,pt=$('point').value;$('cb-date').textContent=dmy(d);if(!pt)return;
+ run('cashDay',d,pt).then(c=>{const rows=[['Opening balance',c.opening]].concat(c.items.map(i=>[i.desc,i.amount])).concat(Object.entries(c.advances).map(([g,a])=>['Cash advance '+g,-a]));
+   $('cb').innerHTML=rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd class="'+(r[1]<0?'neg':'')+'">'+inr(r[1])+'</dd>').join('');$('cb-close').textContent=inr(c.closing);})
+ .catch(()=>{$('cb').innerHTML='<dt>No signal — balance will show when online</dt><dd></dd>'});}
+
+let flushing=false;
+async function flush(){const q=queue();if(!q.length||flushing)return;flushing=true;const done=new Set();
+ for(const r of q){try{const res=await run(r.kind==='cash'?'saveCash':'saveEntry',r);if(res.ok){done.add(r);if(r.kind!=='cash')mine.push(r)}else r.problem=res.msg}catch(e){break}}
+ LS.set('gd_queue2',q.filter(r=>!done.has(r)));LS.set('gd_mine2',mine);flushing=false;queueInfo();renderRecent();}
+function queueInfo(){const q=queue(),p=q.filter(x=>x.problem);
+ $('qinfo').innerHTML=q.length?'<b>'+q.length+' waiting to send</b>'+p.map(x=>' · <b>Not saved: LR '+esc(x.lr||'')+' ('+esc(x.problem)+')</b> <button class="btn" type="button" data-qd="'+esc(qk(x))+'">Discard</button>').join(''):'';}
+const qk=x=>[x.kind||'',x.lr||'',x.tp||'',x.amount||'',x.desc||''].join('|');
+$('qinfo').addEventListener('click',ev=>{const b=ev.target.closest('button[data-qd]');if(!b)return;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to discard';return}
+LS.set('gd_queue2',queue().filter(x=>qk(x)!==b.dataset.qd));queueInfo();});
+function biltyData(r){const p=P(r.permit)||{};return Object.assign({},r,{dest:p.dest||r.dest||'',consignee:p.consignee||'',material:p.material||'FINES'});}
+function showPrint(r){const S=M.settings||{};const e=biltyData(r);
+ $('bilty').textContent=Bilty.plain(e,S);$('pr-raw').href=Bilty.rawbt(e,S);$('pr-info').textContent='LR '+r.lr+' · '+r.truck;$('printbar').hidden=false;}
+$('pr-sys').addEventListener('click',()=>{try{window.print()}catch(e){$('pr-info').textContent='Printing not allowed here — use the Bluetooth button'}});
+function renderRecent(){const me=$('staff').value.trim().toUpperCase(),d=$('date').value||today(),seen=new Set(),vn=String(M.vendorName||'').toUpperCase();
+const R=allTrips().filter(e=>e.date===d&&(VKEY?String(e.vendor||'').toUpperCase()===vn:String(e.by||'').trim().toUpperCase()===me)).filter(e=>{const k=String(e.lr||'')+'|'+String(e.tp||'');if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>(num(a.lr)||0)-(num(b.lr)||0));
+const rh=$('rh');if(rh)rh.textContent=(VKEY?'Our entries':'My entries')+' on '+dmy(d)+' ('+R.length+')';
+ $('recent').innerHTML=R.length?R.map((e,i)=>'<li><b>'+(i+1)+'.</b> LR '+esc(e.lr)+' · '+(e.status==='CANCEL'?'CANCEL':esc(e.tp)+' · '+esc(e.truck)+' · '+esc((+e.net).toFixed(2))+' t'+(e.permit?' <button class="btn" type="button" data-pr="'+esc(e.lr)+'">Bilty</button>':''))+'</li>').join(''):'<li>None yet.</li>';}
+$('recent').addEventListener('click',ev=>{const b=ev.target.closest('[data-pr]');if(!b)return;const r=allTrips().filter(x=>x.lr===b.dataset.pr&&x.permit).pop();if(r){showPrint(r);window.scrollTo(0,0)}});
+addEventListener('online',flush);setInterval(flush,30000);
+function load(){run('getMasters',null,VKEY).then(m=>{M=m;LS.set('gd_masters2',m);$('conn').textContent='Connected · '+m.permits.length+' permits';renderMasters();renderRecent();flush();})
+ .catch(()=>{$('conn').textContent=M.permits.length?'No signal — using saved lists':'No signal — open once with internet to load permits'});}
+renderMasters();queueInfo();renderRecent();mode('trip');load();setInterval(load,10*60*1000);
+}
+</script>
+<style>
+#sc{background:var(--card,#fff);border:2px solid var(--ore,#9a3d1c);border-radius:8px;padding:12px 14px;margin:0 0 18px}
+#sc h2{font:700 20px "Barlow Condensed",sans-serif;color:var(--ore,#9a3d1c);margin:0 0 6px}
+#sc .bal{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+#sc .bal b{font:700 30px "Barlow Condensed",sans-serif}
+#sc .sm{font-size:13px;color:var(--mut,#6d625b)}
+#sc ul{list-style:none;margin:8px 0 0;padding:0}
+#sc li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line,#ddd)}
+#sc li button{min-height:40px;padding:6px 14px;border-radius:8px;border:0;background:var(--ok,#1f7a45);color:#fff;font-weight:700}
+</style>
+<script>
+(function(){
+  const g=id=>document.getElementById(id);
+  const call=(fn,...a)=>window.GAPI(fn,a);
+  const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  const e=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rs=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+  const name=()=>String(g('staff').value||'').trim().toUpperCase();
+  let SC=ls.get('gd_staffcash',null);let scMsg=null;
+  const dl=document.createElement('datalist');dl.id='staffnames';document.body.appendChild(dl);
+  g('staff').setAttribute('list','staffnames');
+  function fillNames(list){if(list&&list.length){dl.innerHTML=list.map(n=>'<option value="'+e(n)+'">').join('');ls.set('gd_staffnames',list);}}
+  fillNames(ls.get('gd_staffnames',['VIJAY','RANJAN','AARMAN','CHINTU']));
+  const box=document.createElement('div');box.id='sc';
+  const sec=g('m-cash');sec.insertBefore(box,sec.firstChild);
+  function render(){
+    if(!name()){box.innerHTML='<h2>My cash</h2><div class="sm">Enter your name at the top to see your cash.</div>';return}
+    if(!SC||SC.name!==name()){box.innerHTML='<h2>My cash - '+e(name())+'</h2><div class="sm">Loading… (needs internet)</div>';return}
+    let h='<h2>My cash - '+e(SC.name)+'</h2><div class="bal"><span>Cash in hand</span><b>'+rs(SC.balance)+'</b></div>'+
+      '<div class="sm">Received '+rs(SC.received)+' · Cash advances '+rs(SC.advances)+' · Expenses '+rs(SC.expenses)+'</div>';
+    if(SC.pending&&SC.pending.length){h+='<ul>'+SC.pending.map(p=>'<li><span><b>'+rs(p.amount)+'</b> '+e(p.detail)+'<br><span class="sm">'+e(p.date)+'</span></span><button data-id="'+e(p.id)+'">Received</button></li>').join('')+'</ul><div class="sm">Tap Received only after you have the cash in hand.</div>'}
+    else h+='<div class="sm" style="margin-top:6px">No cash waiting for confirmation.</div>';
+    if(scMsg)h+='<div style="margin-top:8px;font-weight:700;color:'+(scMsg.ok?'var(--ok,#1f7a45)':'var(--bad,#b3261e)')+'">'+e(scMsg.t)+'</div>';
+box.innerHTML=h;
+  }
+  async function refresh(){
+    render();if(!name())return;
+    try{const r=await call('getStaffCash',name());if(r&&r.ok){SC=r;ls.set('gd_staffcash',SC);fillNames(r.staff);render()}}catch(err){}
+  }
+  function alertMsg(m){const b2=g('msgs');if(b2)b2.insertAdjacentHTML('afterbegin','<li class="warn">'+e(m)+'</li>')}
+  box.addEventListener('click',async ev=>{
+    const b=ev.target.closest('button[data-id]');if(!b)return;
+    b.disabled=true;b.textContent='Saving…';
+    try{const r=await call('confirmCash',b.dataset.id,name(),g('point').value);scMsg={ok:!!r.ok,t:r.msg||''};b.textContent=r.ok?'Done':'Try again';if(!r.ok){b.disabled=false}}
+    catch(err){scMsg={ok:false,t:'Not saved: '+((err&&err.message)||err||'no signal')+' - try again'};b.textContent='Try again';b.disabled=false}
+    refresh();
+  });
+  let warned='';
+  g('f').addEventListener('submit',ev=>{
+    const c=parseFloat(g('cash').value)||0;
+    if(!SC||SC.name!==name()||c<=0)return;
+    const key=g('pass').value+'|'+c;
+    if(c>SC.balance&&warned!==key){
+      ev.preventDefault();ev.stopImmediatePropagation();warned=key;
+      alertMsg('Cash advance '+rs(c)+' is more than your cash in hand '+rs(SC.balance)+'. Tap Save trip again to save anyway.');
+      g('msgs').scrollIntoView({block:'nearest'});
+    }
+  },true);
+  g('f').addEventListener('submit',()=>{setTimeout(refresh,4000)});
+  g('fm').addEventListener('submit',()=>{setTimeout(refresh,4000)});
+  g('staff').addEventListener('change',refresh);
+  new MutationObserver(()=>{if(getComputedStyle(sec).display!=='none')refresh()}).observe(sec,{attributes:true,attributeFilter:['class','hidden','style']});
+  setTimeout(refresh,1500);setInterval(refresh,5*60*1000);
+})();
+</script>
+</body>
+</html>
