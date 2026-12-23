@@ -249,7 +249,7 @@ window.Bilty = (function () {
       <div><label for="hsd">HSD <span class="req">*</span></label><input class="in" id="hsd" inputmode="numeric" maxlength="6" value="0"><div class="hint" id="h-hsd"></div></div>
       <div><label for="pump">Pump</label><select class="in" id="pump"></select><div class="hint" id="h-pump"></div></div>
     </div>
-    <div class="g3" style="margin-top:12px"><div><label for="slip">HSD slip no</label><input class="in" id="slip" maxlength="12"><div class="hint" id="h-slip"></div></div></div>
+    <div class="g3" style="margin-top:12px"><div><label for="advtot">Total advance</label><input class="in" id="advtot" readonly tabindex="-1" value="0"><div class="hint">Cash DV + HSD</div></div><div><label for="slip">HSD slip no</label><input class="in" id="slip" maxlength="12"><div class="hint" id="h-slip"></div></div></div>
   </fieldset>
   <fieldset><legend>Rate and broker</legend>
     <div class="g3">
@@ -407,7 +407,7 @@ function update(final){const o=vals(),p=P(o.permit);
  $('tp').value=o.tp;$('net').value=o.n!=null&&o.n>0?o.n.toFixed(2):'';
  $('pcard').innerHTML=p?'<div class="pcard">To <b>'+esc(p.dest)+'</b>'+(p.consignee?' · '+esc(p.consignee):'')+' · '+esc(p.group||'')+' book</div>':'';
  $('s-lr').textContent=o.lr||'—';$('s-tp').textContent=o.tp||'—';$('s-date').textContent=o.date?dmy(o.date):'—';$('s-truck').textContent=o.truck||'—';$('s-vendor').textContent=o.vendor||'—';$('s-dest').textContent=p?p.dest:'—';
- $('s-gt').textContent=(o.g??'—')+' / '+(o.t??'—');$('s-w').textContent=o.w?o.w+' wheels':'—';$('s-adv').textContent='₹'+(o.c||0)+' + ₹'+(o.h||0);$('s-pump').textContent=o.h>0?(o.pump||'not chosen'):'—';
+ $('s-gt').textContent=(o.g??'—')+' / '+(o.t??'—');$('s-w').textContent=o.w?o.w+' wheels':'—';$('s-adv').textContent='₹'+(o.c||0)+' + ₹'+(o.h||0)+' = ₹'+((o.c||0)+(o.h||0));$('advtot').value=String((o.c||0)+(o.h||0));$('s-pump').textContent=o.h>0?(o.pump||'not chosen'):'—';
  $('s-net').textContent=o.n!=null&&o.n>0?o.n.toFixed(2):'0.00';
  const r=check(o,final);
  if(o.tp&&dup.tp===o.tp&&dup.taken){r.bad.push('Pass '+o.tp+' is already entered (truck '+dup.taken+')');hint('pass','Already entered: '+dup.taken,'bad')}
@@ -572,6 +572,43 @@ box.innerHTML=h;
   g('staff').addEventListener('change',refresh);
   new MutationObserver(()=>{if(getComputedStyle(sec).display!=='none')refresh()}).observe(sec,{attributes:true,attributeFilter:['class','hidden','style']});
   setTimeout(refresh,1500);setInterval(refresh,5*60*1000);
+})();
+</script>
+<script>
+/* Keyboard: Enter goes to the next box, then to Save, and Enter on Save saves. Ctrl+Enter saves from any box. */
+(function(){
+  let byKey=false;
+  const seen=x=>x.offsetParent!==null&&!x.disabled&&!x.readOnly&&x.tabIndex!==-1;
+  function stops(form){
+    const top=form.id==='f'?['staff','point','date'].map(i=>document.getElementById(i)):[];
+    const names={};
+    return top.concat([...form.querySelectorAll('input,select')]).filter(x=>{
+      if(!x||!seen(x)||x.type==='checkbox'||x.type==='hidden')return false;
+      if(x.type==='radio'){if(names[x.name])return false;const c=form.querySelector('input[type=radio][name="'+x.name+'"]:checked');if(c&&c!==x)return false;names[x.name]=1}
+      return true;
+    }).concat([...form.querySelectorAll('input[type=checkbox]')].filter(x=>seen(x)&&!x.checked),[form.querySelector('button[type=submit]')]);
+  }
+  function go(x){x.focus();if(x.tagName==='INPUT'&&x.select&&!['radio','checkbox','date'].includes(x.type)){try{x.select()}catch(e){}}x.scrollIntoView({block:'nearest'})}
+  document.addEventListener('keydown',e=>{
+    byKey=e.key==='Enter';
+    if(e.key!=='Enter'||e.isComposing||e.altKey||e.shiftKey)return;
+    const t=e.target;if(!t||!/^(INPUT|SELECT)$/.test(t.tagName))return;
+    const form=t.form||(['staff','point','date'].includes(t.id)?[...document.querySelectorAll('.mode.on form')][0]:null);
+    if(!form||!form.querySelector('button[type=submit]'))return;
+    e.preventDefault();if(e.repeat)return;
+    if(e.ctrlKey||e.metaKey){form.requestSubmit();return}
+    if(t.type==='checkbox'&&!t.checked){t.click();go(form.querySelector('button[type=submit]'));return}
+    const L=stops(form),i=L.indexOf(t);
+    if(i<0&&!t.form){go(stops(form)[0]);return}
+    const n=i<0?L.find(x=>t.compareDocumentPosition(x)&4):L[i+1];if(n)go(n);
+  });
+  document.addEventListener('pointerdown',()=>{byKey=false},true);
+  document.addEventListener('submit',e=>{if(!byKey)return;const f=e.target;setTimeout(()=>{
+    if(!document.querySelector('#msgs li.bad, #msgs li.warn')||document.querySelector('#msgs li.ok'))return;
+    const bad=[...f.querySelectorAll('.in')].find(x=>seen(x)&&x.classList.contains('err')&&document.querySelector('#msgs li.bad'));
+    const ack=f.querySelector('input[type=checkbox]');
+    if(bad)go(bad);else if(ack&&seen(ack)&&!ack.checked)go(ack);
+  },30)});
 })();
 </script>
 </body>
