@@ -396,6 +396,7 @@ function check(o,final){const bad=[],warn=[];
  if(final&&!o.driver){bad.push('Enter driver name');hint('driver','Needed for the bilty','bad')}
  ['ownerMob','driverMob'].forEach(k=>{if(o[k]&&!/^[6-9]\d{9}$/.test(o[k])){warn.push((k==='ownerMob'?'Owner':'Driver')+' mobile should be 10 digits');hint(k,'10 digits','warn')}});
  if(o.h>0&&!o.slip){warn.push('HSD slip no is empty');hint('slip','Write the pump slip number','warn')}
+ {const rt=num(o.rate);if(rt!=null&&(rt>3000||rt<100)){warn.push('Rate ₹'+rt+' looks wrong');hint('rate','Check: is this a slip number?','warn')}else hint('rate','From permit')}
  if(o.date&&o.date!==today()){warn.push('Date is not today ('+dmy(o.date)+')');hint('date','Not today','warn')}
  if(o.lr&&allTrips().some(e=>e.lr===o.lr)){bad.push('LR '+o.lr+' is already used');hint('lr','Already used','bad')}
  return {bad,warn};}
@@ -442,7 +443,7 @@ if($('permit').value!==($('permit').dataset.last||'')){$('permit').dataset.last=
 setTimeout(()=>{if(!msg&&m){const hp=$('h-pass');msg=($('permit').value&&$('permit').value!==m[1]?'Permit '+$('permit').value+' · ':'')+(hp&&hp.textContent?hp.textContent:'pass '+m[2]);cls=hp?hp.className.replace('hint','').trim():''}const h=$('h-tpin');h.textContent=msg;h.className='hint'+(cls?' '+cls:'');t.classList.toggle('err',cls==='bad')},400);});
 $('staff').addEventListener('change',renderRecent);
 $('pump').addEventListener('change',()=>update());
-function clearForm(){['tpin','lr','pass','truck','vendor','owner','ownerMob','driver','driverMob','dl','po','slip','gross','tare','remarks','brcomm'].forEach(k=>$(k).value='');if(VKEY&&M.vendorName)$('vendor').value=M.vendorName;const ht=$('h-tpin');if(ht){ht.textContent='Last 4 digits of permit are enough, like L2075/231';ht.className='hint'}$('tpin').classList.remove('err');$('cash').value='0';$('hsd').value='0';$('pump').value='';$('ack').checked=false;dup={tp:'',taken:null};update();}
+function clearForm(){['tpin','lr','pass','truck','vendor','owner','ownerMob','driver','driverMob','dl','po','slip','gross','tare','remarks','brcomm','rate'].forEach(k=>$(k).value='');rateTouched=false;$('permit').value='';$('permit').dataset.last='';if(VKEY&&M.vendorName)$('vendor').value=M.vendorName;const ht=$('h-tpin');if(ht){ht.textContent='Last 4 digits of permit are enough, like L2075/231';ht.className='hint'}$('tpin').classList.remove('err');$('cash').value='0';$('hsd').value='0';$('pump').value='';$('ack').checked=false;dup={tp:'',taken:null};update();}
 $('clear').addEventListener('click',()=>{clearForm();$('msgs').innerHTML=''});
 
 async function submit(kind,rec,okText){LS.set('gd_staff',rec.by);LS.set('gd_point',rec.point);
