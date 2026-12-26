@@ -310,6 +310,20 @@ window.Bilty = (function () {
       <div><label for="cfrom">From whom <span class="req">*</span></label><input class="in" id="cfrom" list="froms" maxlength="40" placeholder="RANJAN TUSAR SIR"><datalist id="froms"><option value="RANJAN TUSAR SIR"><option value="VIJAY TUSAR SIR"></datalist></div>
       <div><label for="ctime">When</label><select class="in" id="ctime"><option>MORNING</option><option>EVENING</option><option>NIGHT</option><option value="">—</option></select></div>
     </div>
+    <style>#recv[hidden]{display:none}</style><div id="exw" hidden>
+      <div class="g2" style="margin-top:12px">
+        <div><label for="xcat">Category <span class="req">*</span></label><select class="in" id="xcat"></select></div>
+        <div><label for="xhow">Paid how</label><select class="in" id="xhow"></select></div>
+      </div>
+      <div class="hint">Cash and UPI come out of your cash in hand. Bank transfer and pump credit do not.</div>
+      <div id="xvehw" hidden style="margin-top:12px"><label for="xveh">Bike / vehicle no <span class="req">*</span></label><input class="in" id="xveh" list="xvehs" maxlength="20" autocapitalize="characters"><datalist id="xvehs"></datalist></div>
+      <div id="xfuelw" hidden><div class="g3" style="margin-top:12px">
+        <div><label for="xlit">Litres <span class="req">*</span></label><input class="in" id="xlit" inputmode="decimal" maxlength="7"></div>
+        <div><label for="xpump">Pump</label><select class="in" id="xpump"></select></div>
+        <div><label for="xkm">Km reading</label><input class="in" id="xkm" inputmode="numeric" maxlength="7"></div>
+      </div></div>
+      <div style="margin-top:12px"><label for="xbill">Bill no (if any)</label><input class="in" id="xbill" maxlength="30"></div>
+    </div>
     <div style="margin-top:12px" id="descw"><label for="cdesc">What for <span class="req">*</span></label><input class="in" id="cdesc" maxlength="60" placeholder="BIKE REPAIR"></div>
     <div style="margin-top:12px"><label for="camt">Amount ₹ <span class="req">*</span></label><input class="in" id="camt" inputmode="numeric" maxlength="8"></div>
   </fieldset>
@@ -351,7 +365,7 @@ function renderMasters(){const pt=$('point').value||LS.get('gd_point','')||M.poi
  fillSelect($('point'),M.points.map(p=>({v:p,t:p})),M.points.length?null:'No loading points yet',pt);$('pt-label').textContent=$('point').value;
  permitOptions();
  fillSelect($('pump'),M.pumps.map(p=>({v:p,t:p})),'No pump (HSD 0)',$('pump').value);
- fillSelect($('cgroup'),groups().map(g=>({v:g,t:g==='ALL DESTINATION'?'All destination book':g+' book'})),null,$('cgroup').value);
+ fillSelect($('cgroup'),groups().map(g=>({v:g,t:g==='ALL DESTINATION'?'All destination book':g+' book'})),null,$('cgroup').value);expenseLists();
  $('trucks').innerHTML=M.trucks.map(t=>'<option value="'+esc(t)+'">').join('');
  $('vendors').innerHTML=M.vendors.map(t=>'<option value="'+esc(t)+'">').join('');vendorMode();update();}
 function vendorMode(){if(!VKEY)return;document.querySelectorAll('.tabs a[data-m=cancel],.tabs a[data-m=cash]').forEach(a=>a.style.display='none');
@@ -473,14 +487,29 @@ $('fc').addEventListener('submit',async e=>{e.preventDefault();const lr=$('clr')
  const rec={status:'CANCEL',date:$('date').value,point,lr,group:$('cgroup').value,remarks:$('creason').value.trim(),broker:'GOLDRILL',by};
  if(await submit('cancel',rec,'LR '+lr+' as CANCEL')){mine.push(Object.assign({tp:'CANCEL',truck:''},rec));LS.set('gd_mine2',mine);$('clr').value='';$('creason').value='';hint('clr','');renderRecent();}});
 
-function cashForm(){const t=$('ctype').value;$('recv').hidden=t!=='RECEIVED';$('descw').hidden=t==='RECEIVED'||t==='OPENING BALANCE';}
-$('ctype').addEventListener('change',cashForm);cashForm();
+const XCATS=['FOOD','VEHICLE FUEL','VEHICLE REPAIR','TOLL & PARKING','TRAVEL','LABOUR','STAFF SALARY / ADVANCE','ROOM RENT & ELECTRICITY','PHONE & INTERNET','OFFICE & STATIONERY','TOOLS & MATERIAL','MEDICAL','OTHER'],XHOW=['CASH','UPI','BANK TRANSFER','PUMP CREDIT'];
+function expenseLists(){const o=a=>a.map(v=>({v,t:v})),cs=M.exCats&&M.exCats.length?M.exCats:XCATS,hs=M.exHow&&M.exHow.length?M.exHow:XHOW;
+ fillSelect($('xcat'),o(cs),'Choose category',$('xcat').value);fillSelect($('xhow'),o(hs),null,$('xhow').value||hs[0]);fillSelect($('xpump'),o(M.pumps||[]),'No pump name',$('xpump').value);
+ $('xvehs').innerHTML=(M.exVeh||[]).map(t=>'<option value="'+esc(t)+'">').join('');}
+let cashBusy=false;
+function cashForm(){const t=$('ctype').value;$('recv').hidden=t!=='RECEIVED';$('descw').hidden=t==='RECEIVED'||t==='OPENING BALANCE';
+ const x=t==='EXPENSE',c=$('xcat').value;$('exw').hidden=!x;$('xvehw').hidden=!(x&&c.startsWith('VEHICLE'));$('xfuelw').hidden=!(x&&c==='VEHICLE FUEL');}
+$('xcat').addEventListener('change',cashForm);$('ctype').addEventListener('change',cashForm);cashForm();
 $('fm').addEventListener('submit',async e=>{e.preventDefault();const t=$('ctype').value,by=$('staff').value.trim(),point=$('point').value,amt=num($('camt').value);
  if(!by||!point){$('msgs').innerHTML='<li class="bad">Enter your name and loading point at the top</li>';return}
  let desc=t==='RECEIVED'?($('cfrom').value.trim()?'TRANSFER '+$('cfrom').value.trim().toUpperCase()+($('ctime').value?' ('+$('ctime').value+')':''):''):t==='OPENING BALANCE'?'OPENING BALANCE':t==='TRANSFER DISCOUNT'?($('cdesc').value.trim()||'TRANSFER DISCOUNT'):$('cdesc').value.trim();
+ const xp={};
+ if(t==='EXPENSE'){const no=m=>{$('msgs').innerHTML='<li class="bad">'+m+'</li>'},c=$('xcat').value,fuel=c==='VEHICLE FUEL';
+  if(!c){no('Choose the category');return}
+  xp.cat=c;xp.how=$('xhow').value;xp.bill=$('xbill').value.trim();
+  if(c.startsWith('VEHICLE')){xp.veh=$('xveh').value.trim();if(!xp.veh){no('Enter the bike or vehicle number');return}}
+  if(fuel){xp.litres=num($('xlit').value);xp.pump=$('xpump').value;xp.km=$('xkm').value.trim();if(!(xp.litres>0)){no('Enter the litres');return}}
+  if(!desc&&c!=='OTHER')desc=c;}
  if(!desc){$('msgs').innerHTML='<li class="bad">'+(t==='RECEIVED'?'Enter who sent the money':'Enter what it is for')+'</li>';return}
  if(!(amt>0)){$('msgs').innerHTML='<li class="bad">Enter the amount</li>';return}
- if(await submit('cash',{date:$('date').value,point,type:t,desc:desc.toUpperCase(),amount:amt,by},inr(amt)+' · '+desc.toUpperCase())){$('camt').value='';$('cdesc').value='';loadCash();}});
+ if(cashBusy)return;cashBusy=true;let okc=false;
+ try{okc=await submit('cash',{date:$('date').value,point,type:t,desc:desc.toUpperCase(),amount:amt,by,...xp,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)},inr(amt)+' · '+desc.toUpperCase())}finally{cashBusy=false}
+ if(okc){['camt','cdesc','xveh','xlit','xkm','xbill'].forEach(k=>$(k).value='');loadCash();}});
 function loadCash(){const d=$('date').value,pt=$('point').value;$('cb-date').textContent=dmy(d);if(!pt)return;
  run('cashDay',d,pt).then(c=>{const rows=[['Opening balance',c.opening]].concat(c.items.map(i=>[i.desc,i.amount])).concat(Object.entries(c.advances).map(([g,a])=>['Cash advance '+g,-a]));
    $('cb').innerHTML=rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd class="'+(r[1]<0?'neg':'')+'">'+inr(r[1])+'</dd>').join('');$('cb-close').textContent=inr(c.closing);})
